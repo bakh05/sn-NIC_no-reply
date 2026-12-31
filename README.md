@@ -5,38 +5,29 @@ Interface React (Vite) en 5 écrans : Demandes, Connaissances, Assistant IA, Tab
 ## Démarrage
 
     npm install
-    npm run dev        # http://localhost:5173
-    npm run build      # production : dossier dist/
+    npm run dev           # l’URL exacte s’affiche dans le terminal
+    npm run build         # production : dossier dist/
+    npm start             # lancer le serveur de production
 
-Sans adresse n8n, l’application tourne en **mode démonstration** (8 cas d’exemple dans `src/data.js`).
+Node.js 22.5 ou supérieur est requis. L’application démarre directement sur
+Demandes et le mode démonstration fonctionne sans compte.
+Si le port 3001 est déjà utilisé, le serveur essaie automatiquement les ports
+suivants jusqu’à 3021. Ouvrez l’adresse affichée dans le terminal. Pour imposer
+un port, définissez `PORT` avant le démarrage.
 
-## Relier à n8n
+L’analyse utilise les exemples de `src/data.js` via `/api/analyser-demande`.
+Les comptes et sessions restent disponibles côté serveur ; pour les configurer,
+utilisez `npm run setup:agents`.
 
-Renseignez l’adresse de votre n8n :
-- dans le champ « URL de n8n » en bas du menu (mémorisée dans le navigateur), ou
-- dans un fichier `.env` : `VITE_N8N_BASE_URL=https://n8n.votre-domaine.sn`
-
-**POST** `{URL n8n}/webhook/analyser-demande`, corps JSON : `{ "objet": "…", "corps": "…" }`
-
-Réponse JSON attendue (nœud « Respond to Webhook ») :
-
-    {
-      "categorie": "Configuration DNS",
-      "domaine": "exemple-entreprise.sn",
-      "intervention": "Vérification DNS",
-      "nbDossiers": 3,
-      "similaires": [{ "titre": "…", "score": 94, "statut": "Résolue" }],
-      "demarche": ["Étape 1", "Étape 2", "Étape 3"],
-      "orientation": { "role": "Hébergeur web", "note": "…" }
-    }
-
-Dans le nœud Webhook, renseignez « Allowed Origins » avec l’adresse du front (CORS),
-ou servez le front et n8n derrière le même Nginx.
+En production, définir `NODE_ENV=production` et servir l’application en HTTPS
+pour activer la protection `Secure` du cookie de session.
 
 ## Structure
 
-    src/data.js          cas d’exemple, analyse locale, appel n8n
-    src/App.jsx          menu, routage par #ancre, URL n8n
+    src/data.js          cas d’exemple et analyse locale
+    src/App.jsx          menu et routage par #ancre
+    server.js            API de démonstration et sessions
+    server/database.js   comptes et sessions SQLite
     src/pages/           un fichier par écran
-    src/components/      Top, Icone
+    src/components/      composants réutilisables
     src/styles.css       thème clair et sombre
